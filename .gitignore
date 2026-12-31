@@ -1,0 +1,43 @@
+# .NET build outputs
+bin/
+obj/
+out/
+artifacts/
+*.user
+*.suo
+*.cache
+.vs/
+TestResults/
+
+# Runtime databases, keys & secrets
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.key
+.env
+.env.*
+!.env.example
+!deploy/.env.example
+
+# Local private character packs & reviews (keep bundled sample pack)
+*.cepack
+!examples/chihiro_sample.cepack
+reviews/
+deploy/data/
+
+# Decrypted DPO / training exports must never be committed
+training/datasets/
+*.jsonl
+
+# Python training scripts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

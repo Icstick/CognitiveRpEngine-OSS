@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore CognitiveRpEngine.slnx
+
+      - name: Verify code formatting
+        run: dotnet format whitespace CognitiveRpEngine.slnx --verify-no-changes --no-restore
+
+      - name: Build (Release, Warnings as Errors)
+        run: dotnet build CognitiveRpEngine.slnx -c Release --no-restore
+
+      - name: Run Unit Tests
+        run: dotnet test tests/CognitiveRp.UnitTests/CognitiveRp.UnitTests.csproj -c Release --no-build --verbosity normal
+
+      - name: Run Adversarial Eval Sandbox
+        run: dotnet test tests/CognitiveRp.EvalSandbox/CognitiveRp.EvalSandbox.csproj -c Release --no-build --verbosity normal
+
+      - name: Check for accidental secrets or private DBs
+        shell: bash
+        run: |
+          if git ls-files | grep -E '\.(db|sqlite|key)$|(^\.env$|/\.env$)'; then
+            echo "ERROR: Runtime DB, key, or .env file is tracked in git!"
+            exit 1
+          fi
+          if git grep -nE 'sk-[A-Za-z0-9]{20,}' -- ':!.github/workflows/ci.yml'; then
+            echo "ERROR: Potential API secret detected!"
+            exit 1
+          fi

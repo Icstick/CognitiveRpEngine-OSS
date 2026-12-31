@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>CognitiveRp.Drivers.Companion</RootNamespace>
+    <AssemblyName>CognitiveRp.Drivers.Companion</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Kernel.Abstractions\CognitiveRp.Kernel.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>CognitiveRp.ModelGateway</RootNamespace>
+    <AssemblyName>CognitiveRp.ModelGateway</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Kernel.Abstractions\CognitiveRp.Kernel.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

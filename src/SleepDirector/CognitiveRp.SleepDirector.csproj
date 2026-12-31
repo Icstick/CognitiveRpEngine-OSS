@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>CognitiveRp.SleepDirector</RootNamespace>
+    <AssemblyName>CognitiveRp.SleepDirector</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Kernel.Abstractions\CognitiveRp.Kernel.Abstractions.csproj" />
+    <ProjectReference Include="..\Kernel\CognitiveRp.Kernel.csproj" />
+    <ProjectReference Include="..\ModelGateway\CognitiveRp.ModelGateway.csproj" />
+  </ItemGroup>
+</Project>

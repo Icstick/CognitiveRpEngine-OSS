@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kernel.Abstractions/CognitiveRp.Kernel.Abstractions.csproj" />
+    <Project Path="src/Kernel/CognitiveRp.Kernel.csproj" />
+    <Project Path="src/ModelGateway/CognitiveRp.ModelGateway.csproj" />
+    <Project Path="src/SleepDirector/CognitiveRp.SleepDirector.csproj" />
+    <Project Path="src/Workbench/CognitiveRp.Workbench.csproj" />
+  </Folder>
+  <Folder Name="/src/Channels/">
+    <Project Path="src/Channels/OneBot/CognitiveRp.Channels.OneBot.csproj" />
+  </Folder>
+  <Folder Name="/src/Drivers/">
+    <Project Path="src/Drivers/Companion/CognitiveRp.Drivers.Companion.csproj" />
+    <Project Path="src/Drivers/Theatre/CognitiveRp.Drivers.Theatre.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CognitiveRp.UnitTests/CognitiveRp.UnitTests.csproj" />
+    <Project Path="tests/CognitiveRp.EvalSandbox/CognitiveRp.EvalSandbox.csproj" />
+  </Folder>
+</Solution>

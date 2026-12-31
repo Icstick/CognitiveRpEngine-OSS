@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>CognitiveRp.Drivers.Theatre</RootNamespace>
+    <AssemblyName>CognitiveRp.Drivers.Theatre</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Kernel.Abstractions\CognitiveRp.Kernel.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

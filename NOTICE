@@ -1,0 +1,65 @@
+CognitiveRpEngine
+Copyright 2026 CognitiveRpEngine Contributors
+
+This product is licensed under the Apache License, Version 2.0. See LICENSE.
+
+========================================================================
+Third-Party Notices
+========================================================================
+
+1. Static Embedding Asset: data/m2v_bge_zh_256.bin
+
+   The M2V1 binary distributed with this project contains 11,120 vocabulary
+   entries and 256-dimensional IEEE float16 numeric vectors (5,775,627 bytes).
+   SHA-256: 287de538c232317020dda1fe1d8b2a5b23bfe29f6b7450802ad759088b0adbfc
+   Every vocabulary entry is present in the public tokenizer vocabulary of
+   BAAI/bge-small-zh-v1.5 (vocab.txt) and preserves that vocabulary's relative
+   order. The file stores vocabulary strings and numeric vectors only; it does
+   not contain raw chat messages, session identifiers, or documents.
+
+   Upstream model: BAAI/bge-small-zh-v1.5 (Beijing Academy of Artificial Intelligence)
+   License: MIT (declared by the upstream model card; released models may be
+   used for commercial purposes free of charge)
+   Source: https://huggingface.co/BAAI/bge-small-zh-v1.5
+   Related upstream project: FlagEmbedding
+   Source: https://github.com/FlagOpen/FlagEmbedding
+
+   The upstream vocabulary is a general-purpose public tokenizer vocabulary.
+   It includes Chinese/ASCII tokens, numbers, punctuation, web-derived strings,
+   and third-party names or terms that occur in its public source corpus; it is
+   not a curated list of only generic words.
+
+   The numeric vectors are distributed as a project M2V1 asset. The repository
+   does not currently include a reproducible generator or a pinned upstream
+   model revision for those vectors; their derivation history has not been
+   independently reproduced. The MIT copyright and permission notice for the
+   upstream FlagEmbedding project is reproduced below.
+
+MIT License
+
+Copyright (c) 2022 staoxiao
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+2. Built-in Sample Pack (examples/chihiro_sample.cepack)
+
+   The sample character pack is synthetic fiction authored for this project.
+   Its reading catalog references classical Chinese literary titles and stores
+   bibliographic/numeric metadata only; it does not contain the text of those
+   works. The pack contains no private chat logs or account identifiers.

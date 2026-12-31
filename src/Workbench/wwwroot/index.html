@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CognitiveRpEngine Workbench</title>
+  <link rel="stylesheet" href="/css/workbench.css" />
+  <!-- __BOOTSTRAP_TOKEN_SCRIPT__ -->
+</head>
+<body data-mode="companion">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>CognitiveRpEngine</span>
+        <span class="badge" id="gateway-badge">Offline</span>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Engine Mode">
+        <button type="button" class="mode-btn active" data-mode="Companion" id="btn-mode-companion">Companion Aura</button>
+        <button type="button" class="mode-btn" data-mode="NarrativeRp" id="btn-mode-theatre">Theatre Studio</button>
+      </div>
+      <select id="character-select" class="select-input" aria-label="Character"></select>
+      <select id="session-select" class="select-input" aria-label="Active Session" title="Switch Live or Persisted Session"></select>
+      <button type="button" class="btn btn-secondary" id="btn-new-session">New Session</button>
+      <button type="button" class="btn btn-secondary" id="btn-open-import">Import .cepack / Card</button>
+      <a href="/admin" class="btn btn-primary" style="text-decoration:none;" title="打开引擎配置与状态检查网页">配置 / 检查控制台</a>
+    </div>
+
+    <div class="topbar-right">
+      <div class="kv-pill" id="kv-telemetry-pill" title="KV Prefix Cache & Tier-2 Budget Telemetry">
+        <span>KV Hit: <strong id="kv-hit-rate">—</strong></span>
+        <span class="sep">|</span>
+        <span>Tier-2: <strong id="kv-tier2-usage">0 / 1000</strong></span>
+        <span class="sep">|</span>
+        <span id="kv-bp4-badge" class="bp4-ok">BP#4 Locked</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace-grid">
+    <!-- Left Rail: Interactive DAG Tree & Mode Plugin Mount -->
+    <aside class="panel panel-left">
+      <div class="panel-header">
+        <h2>Timeline DAG</h2>
+        <span class="mono-tag" id="active-branch-label">main</span>
+      </div>
+      <div class="branch-pills" id="branch-pills"></div>
+      <div class="dag-viewport" id="dag-viewport">
+        <svg id="dag-svg" width="100%" height="260" aria-label="Timeline DAG Branch Tree"></svg>
+      </div>
+      <div class="dag-inspector" id="dag-inspector">
+        <div class="muted">Select a node in the DAG to inspect or fork.</div>
+      </div>
+      <div id="plugin-left-panel" class="plugin-slot"></div>
+    </aside>
+
+    <!-- Center Stage: Conversation Stream & Hybrid Fail-Closed Composer -->
+    <section class="panel panel-center">
+      <div class="stage-status-bar">
+        <div class="state6d-strip" id="state6d-strip"></div>
+        <div class="cue-pill" id="paralinguistic-cue-pill">Prosody: steady</div>
+      </div>
+
+      <div class="chat-stream" id="chat-stream">
+        <div class="empty-stage">Initializing session...</div>
+      </div>
+
+      <!-- Swipe & Ephemeral Draft Controls -->
+      <div class="swipe-bar hidden" id="swipe-bar">
+        <div class="swipe-info">
+          <span class="badge badge-warn">EphemeralSwipe</span>
+          <span id="swipe-counter">1 / 1</span>
+        </div>
+        <div class="swipe-actions">
+          <button type="button" class="btn btn-sm" id="btn-swipe-prev" title="Previous Draft">◀</button>
+          <button type="button" class="btn btn-sm" id="btn-swipe-next" title="Next Draft">▶</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-swipe-regen">Regenerate (Swipe)</button>
+          <button type="button" class="btn btn-sm" id="btn-swipe-promote">Commit Draft</button>
+          <button type="button" class="btn btn-sm btn-danger" id="btn-swipe-dpo">Tag Voice Reject (DPO)</button>
+        </div>
+      </div>
+
+      <!-- Fail-Closed Ambiguity Alert -->
+      <div class="ambiguity-banner hidden" id="ambiguity-banner" role="alert">
+        <div class="ambiguity-title">Fail-Closed Parse Blocked (Requires Confirmation)</div>
+        <div class="ambiguity-list" id="ambiguity-list"></div>
+        <div class="ambiguity-highlight" id="ambiguity-highlight"></div>
+      </div>
+
+      <!-- Hybrid Dual-Slot & Single-Box Composer -->
+      <form class="composer" id="composer-form">
+        <div class="composer-toolbar">
+          <button type="button" class="btn btn-xs" id="btn-toggle-dualslot">Dual-Slot Channels ▾</button>
+          <span class="composer-hint">Supports “Speech”, Action, @Actor: Whisper, ((OOC)), （内心：Thought）</span>
+        </div>
+
+        <div class="dual-slot-drawer hidden" id="dual-slot-drawer">
+          <div class="slot-row">
+            <label for="slot-private-thought">PrivateThought (Self Only)</label>
+            <input type="text" id="slot-private-thought" placeholder="Never leaked to other actors..." />
+          </div>
+          <div class="slot-row dual-inline">
+            <div>
+              <label for="slot-whisper-target">Whisper Target (@Actor)</label>
+              <input type="text" id="slot-whisper-target" placeholder="chihiro" />
+            </div>
+            <div class="flex-grow">
+              <label for="slot-whisper-text">Whisper Content</label>
+              <input type="text" id="slot-whisper-text" placeholder="Quiet whisper..." />
+            </div>
+          </div>
+          <div class="slot-row">
+            <label for="slot-ooc">Narrator OOC ((...))</label>
+            <input type="text" id="slot-ooc" placeholder="Out-of-character scene note..." />
+          </div>
+        </div>
+
+        <div class="composer-main">
+          <textarea id="primary-input" rows="3" placeholder="Say or act... (Enter to send, Shift+Enter for newline)"></textarea>
+          <div class="composer-buttons">
+            <button type="button" class="btn btn-secondary" id="btn-parse-check">Check Parse</button>
+            <button type="submit" class="btn btn-primary" id="btn-send">Send</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Right Rail: 300ms Subconscious Preview Capsule & Mode Plugin Mount -->
+    <aside class="panel panel-right">
+      <div class="panel-header">
+        <h2>Subconscious Preview</h2>
+        <span class="mono-tag" id="preview-intent-tag">—</span>
+      </div>
+
+      <div class="hash-box" id="preview-hash-box">
+        <div><span>Tier-0:</span> <code id="hash-tier0">—</code></div>
+        <div><span>Tier-1:</span> <code id="hash-tier1">—</code></div>
+        <div><span>Stage:</span> <code id="hash-stage">—</code></div>
+        <div><span>Beat:</span> <code id="preview-beat">—</code></div>
+      </div>
+
+      <div class="director-slip-box">
+        <label for="director-slip-input">Tier-2 Director Slip (Zero Cache Invalidation)</label>
+        <input type="text" id="director-slip-input" placeholder="Ephemeral Tier-2 P0 cue..." />
+      </div>
+
+      <div class="preview-candidates" id="preview-candidates">
+        <div class="muted">Type in the composer to trigger 300ms zero-LLM retrieval preview.</div>
+      </div>
+
+      <details class="tier2-raw-details">
+        <summary>Tier-2 Ephemeral Payload</summary>
+        <pre id="tier2-preview-text" class="tier2-pre"></pre>
+      </details>
+
+      <div id="plugin-right-panel" class="plugin-slot"></div>
+    </aside>
+  </main>
+
+  <!-- .cepack / Character Card Import Modal -->
+  <dialog id="import-dialog" class="modal-dialog">
+    <form method="dialog" class="modal-content" id="import-form">
+      <h3>Import Character Package</h3>
+      <p class="muted">Supports <code>.cepack</code>, <code>.png</code> (CCv2/CCv3), <code>.charx</code>, <code>.risum</code>, and <code>.json</code> (64MB entry guard).</p>
+      <input type="file" id="cepack-file-input" accept=".cepack,.png,.charx,.zip,.risum,.json" />
+      <div id="import-result" class="import-result"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-import">Close</button>
+        <button type="button" class="btn btn-primary" id="btn-do-import">Upload & Compile</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

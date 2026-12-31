@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>CognitiveRp.Workbench</RootNamespace>
+    <AssemblyName>CognitiveRp.Workbench</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\data\m2v_bge_zh_256.bin" Link="data\m2v_bge_zh_256.bin" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Kernel.Abstractions\CognitiveRp.Kernel.Abstractions.csproj" />
+    <ProjectReference Include="..\Kernel\CognitiveRp.Kernel.csproj" />
+    <ProjectReference Include="..\ModelGateway\CognitiveRp.ModelGateway.csproj" />
+    <ProjectReference Include="..\Drivers\Companion\CognitiveRp.Drivers.Companion.csproj" />
+    <ProjectReference Include="..\Drivers\Theatre\CognitiveRp.Drivers.Theatre.csproj" />
+    <ProjectReference Include="..\SleepDirector\CognitiveRp.SleepDirector.csproj" />
+    <ProjectReference Include="..\Channels\OneBot\CognitiveRp.Channels.OneBot.csproj" />
+  </ItemGroup>
+</Project>

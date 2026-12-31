@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>CognitiveRp.Channels.OneBot</RootNamespace>
+    <AssemblyName>CognitiveRp.Channels.OneBot</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Kernel.Abstractions\CognitiveRp.Kernel.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Kernel\CognitiveRp.Kernel.csproj" />
+    <ProjectReference Include="..\..\Drivers\Companion\CognitiveRp.Drivers.Companion.csproj" />
+    <ProjectReference Include="..\..\SleepDirector\CognitiveRp.SleepDirector.csproj" />
+  </ItemGroup>
+</Project>

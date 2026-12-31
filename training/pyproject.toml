@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cognitive-rp-training"
+version = "0.1.0"
+description = "Offline M4 SimPO/LC-DPO LoRA training scaffold and 4-probe gatekeeper for CognitiveRpEngine."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+train = [
+    "accelerate>=1.0.0",
+    "peft>=0.13.0",
+    "safetensors>=0.4.5",
+    "torch>=2.4.0",
+    "transformers>=4.46.0",
+]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+cognitive-rp-train = "simpo_lc_dpo:main"
+cognitive-rp-gatekeeper = "probe_gatekeeper:main"
+
+[tool.hatch.build.targets.wheel]
+packages = []
+only-include = [
+    "simpo_lc_dpo.py",
+    "probe_gatekeeper.py",
+    "README.md",
+]
+
+[tool.uv]
+package = false

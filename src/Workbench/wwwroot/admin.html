@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CognitiveMaiBot 配置与检查控制台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b86b35'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23fffdf9'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/css/admin.css" />
+  <!-- __BOOTSTRAP_TOKEN_SCRIPT__ -->
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-box">
+        <div class="brand-title">
+          <span class="brand-dot"></span>
+          <span>CognitiveMaiBot</span>
+        </div>
+        <div class="brand-sub">引擎属性 · 插件等价配置 · 运行检查</div>
+      </div>
+
+      <nav class="nav-list" role="tablist" aria-label="控制台导航" aria-orientation="vertical">
+        <button type="button" class="nav-tab" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview" data-panel="overview">
+          <span>总览与健康检查</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" id="tab-model" aria-selected="false" aria-controls="panel-model" data-panel="model">
+          <span>模型与 Planner 路由</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" id="tab-onebot" aria-selected="false" aria-controls="panel-onebot" data-panel="onebot">
+          <span>频道与读空气策略</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" id="tab-companion" aria-selected="false" aria-controls="panel-companion" data-panel="companion">
+          <span>6D 稳态与主动搭话</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" id="tab-cepack" aria-selected="false" aria-controls="panel-cepack" data-panel="cepack">
+          <span>角色包与世界书</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" id="tab-ledger" aria-selected="false" aria-controls="panel-ledger" data-panel="ledger">
+          <span>账本与记忆管理</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" id="tab-audit" aria-selected="false" aria-controls="panel-audit" data-panel="audit">
+          <span>审计日志与群友名录</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/" class="btn">← 返回对话工作台</a>
+        <button type="button" class="btn" id="btn-toggle-theme">切换深色 / 浅色</button>
+        <button type="button" class="btn btn-sm" id="btn-open-auth">令牌认证设置</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="header-bar">
+        <div class="header-title-wrap">
+          <h1 id="page-title">总览与健康检查</h1>
+          <div class="muted" id="header-clock">正在加载运行状态…</div>
+        </div>
+        <div class="header-meta">
+          <span class="pill" id="badge-ws">WS: 检测中</span>
+          <span class="pill pill-accent" id="badge-model">模型: —</span>
+          <button type="button" class="btn btn-sm" id="btn-refresh-all">刷新</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-run-sleep-review">立即 Sleep 复盘</button>
+        </div>
+      </header>
+
+      <main class="content-body">
+        <!-- 1. Overview & Health -->
+        <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+          <div class="kpi-grid" id="overview-kpis"></div>
+
+          <div class="card-grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2>Stage-2 Cloud Planner 与网关状态</h2>
+                <span class="pill pill-accent" id="planner-mode-pill">—</span>
+              </div>
+              <div id="overview-planner-box" class="muted">加载中…</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Token 消耗与 KV Prefix 缓存命中</h2>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-sm btn-primary" id="btn-usage-24h">24 小时</button>
+                  <button type="button" class="btn btn-sm" id="btn-usage-7d">7 天</button>
+                </div>
+              </div>
+              <div class="table-wrap" id="overview-usage-table"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>已映射 QQ 频道与会话检查</h2>
+              <span class="muted" id="overview-channels-count">0 个会话</span>
+            </div>
+            <div class="table-wrap" id="overview-channels-table"></div>
+          </div>
+        </section>
+
+        <!-- 2. Model & Gateway / Planner Routing -->
+        <section id="panel-model" role="tabpanel" aria-labelledby="tab-model" class="hidden">
+          <form id="form-model-config">
+            <div class="card">
+              <div class="card-header">
+                <h2>模型路由与推理参数</h2>
+                <span class="pill" id="model-apikey-pill">API Key: —</span>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="cfg-gateway-kind">当前网关类型（启动参数）</label>
+                  <input type="text" id="cfg-gateway-kind" readonly />
+                </div>
+                <div class="field">
+                  <label for="cfg-actor-model">Replyer 主回复模型</label>
+                  <input type="text" id="cfg-actor-model" required />
+                  <span class="hint">推荐：deepseek-v4-flash</span>
+                </div>
+                <div class="field">
+                  <label for="cfg-precortex-model">PreCortex / 记忆提炼模型</label>
+                  <input type="text" id="cfg-precortex-model" required />
+                </div>
+                <div class="field">
+                  <label for="cfg-planner-model">Stage-2 群聊读空气 Planner 模型</label>
+                  <input type="text" id="cfg-planner-model" required />
+                </div>
+                <div class="field">
+                  <label for="cfg-max-tokens">默认最大回复 Token (`MaxTokens`)</label>
+                  <input type="number" id="cfg-max-tokens" min="64" max="2048" step="16" />
+                </div>
+                <div class="field">
+                  <label for="cfg-temperature">默认采样温度 (`Temperature`)</label>
+                  <input type="number" id="cfg-temperature" min="0" max="1.5" step="0.05" />
+                </div>
+                <div class="field">
+                  <label for="cfg-planner-win">Planner 群聊滑窗消息数（4–48）</label>
+                  <input type="number" id="cfg-planner-win" min="4" max="48" step="1" />
+                  <span class="hint">推荐 24–32 条（带时间标记，看清完整群聊话头）</span>
+                </div>
+                <div class="field">
+                  <label for="cfg-planner-temp">Planner 读空气采样温度 (0.0–1.2)</label>
+                  <input type="number" id="cfg-planner-temp" min="0" max="1.2" step="0.05" />
+                  <span class="hint">推荐 0.35–0.50；0.0 贪心解码易导致过度沉默</span>
+                </div>
+                <div class="field">
+                  <label for="cfg-history-win">群聊/陪伴逐字上下文条数 Tier-1b（32–256）</label>
+                  <input type="number" id="cfg-history-win" min="32" max="256" step="8" />
+                  <span class="hint">推荐 100–140 条：保留完整原话的最近消息数（约 4k–7k Token）</span>
+                </div>
+                <div class="field">
+                  <label for="cfg-max-epochs">早期摘要账本保留块数 Tier-1a（0–32）</label>
+                  <input type="number" id="cfg-max-epochs" min="0" max="32" step="1" />
+                  <span class="hint">推荐 8–12 块：保留近期背景同时防止数天前旧话题串味</span>
+                </div>
+                <div class="field">
+                  <label for="cfg-recent-img-sec">无引用识图追溯窗口（秒）</label>
+                  <input type="number" id="cfg-recent-img-sec" min="10" max="600" step="10" />
+                  <span class="hint">追问“这张图/上面那张”时自动关联最近图片</span>
+                </div>
+                <label class="toggle-row">
+                  <input type="checkbox" id="cfg-disable-thinking" />
+                  <span><strong>关闭深度思考</strong>（DeepSeek `thinking=disabled`，低延迟低开销）</span>
+                </label>
+                <label class="toggle-row">
+                  <input type="checkbox" id="cfg-enable-cloud-planner" />
+                  <span><strong>启用 Stage-2 Cloud Planner</strong>（结合已批准 air_lesson 判断群聊发言）</span>
+                </label>
+                <label class="toggle-row">
+                  <input type="checkbox" id="cfg-enable-vision" />
+                  <span><strong>启用多模态识图</strong>（支持当前图、引用图与近邻图片追溯）</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>记忆提炼与 Prompt 注入上限（`chihiro.ember` / `soul_ledger` 等价参数）</h2>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="cfg-mem-batch">记忆批量提炼触发回合数</label>
+                  <input type="number" id="cfg-mem-batch" min="2" max="20" step="1" />
+                </div>
+                <div class="field">
+                  <label for="cfg-mem-dedup">记忆向量去重阈值（0.70–0.99）</label>
+                  <input type="number" id="cfg-mem-dedup" min="0.70" max="0.99" step="0.01" />
+                </div>
+                <div class="field">
+                  <label for="cfg-max-taboos">单轮最大避雷条注入数</label>
+                  <input type="number" id="cfg-max-taboos" min="0" max="6" step="1" />
+                </div>
+                <div class="field">
+                  <label for="cfg-max-grp-lessons">群聊读空气守则 FIFO 上限</label>
+                  <input type="number" id="cfg-max-grp-lessons" min="0" max="8" step="1" />
+                </div>
+                <div class="field">
+                  <label for="cfg-max-priv-lessons">私聊读空气守则 FIFO 上限</label>
+                  <input type="number" id="cfg-max-priv-lessons" min="0" max="6" step="1" />
+                </div>
+                <div class="field">
+                  <label for="cfg-hotwin-nodes">时间线内存热窗口节点上限（每会话）</label>
+                  <input type="number" id="cfg-hotwin-nodes" min="128" max="50000" step="100" />
+                </div>
+                <div class="field">
+                  <label for="cfg-hotwin-hours">时间线热窗口最少保留小时数</label>
+                  <input type="number" id="cfg-hotwin-hours" min="1" max="720" step="6" />
+                </div>
+                <label class="toggle-row">
+                  <input type="checkbox" id="cfg-hotwin-enabled" />
+                  <span><strong>启用时间线内存热窗口</strong>（冷节点按需走 SQLite + 512 LRU，防止长期运行 OOM）</span>
+                </label>
+                <label class="toggle-row">
+                  <input type="checkbox" id="cfg-use-m2v" />
+                  <span><strong>启用 Model2Vec 256维静态语义向量</strong>（关闭可即时切回旧版词表向量）</span>
+                </label>
+              </div>
+              <div class="actions-bar">
+                <button type="submit" class="btn btn-primary">保存并实时生效</button>
+                <button type="button" class="btn btn-sm" id="btn-reembed-memories">重算现存记忆向量并去重（自动备份旧向量）</button>
+                <button type="button" class="btn btn-sm" id="btn-restore-vectors">恢复备份的旧向量</button>
+                <button type="button" class="btn btn-danger" id="btn-reset-config-model">恢复启动默认值</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- 3. OneBot Channels & Group Air-Reading -->
+        <section id="panel-onebot" role="tabpanel" aria-labelledby="tab-onebot" class="hidden">
+          <form id="form-onebot-config">
+            <div class="card">
+              <div class="card-header">
+                <h2>OneBot 适配器与黑白名单（麦麦 `adapter_policy` + `bot_config` 等价配置）</h2>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="cfg-bot-qq">机器人 QQ</label>
+                  <input type="text" id="cfg-bot-qq" required />
+                </div>
+                <div class="field">
+                  <label for="cfg-owner-qq">主人 QQ（拥有 /soul /ledger 权限）</label>
+                  <input type="text" id="cfg-owner-qq" required />
+                </div>
+                <div class="field">
+                  <label for="cfg-default-char">默认角色 ID</label>
+                  <input type="text" id="cfg-default-char" required />
+                </div>
+                <div class="field">
+                  <label for="cfg-bot-aliases">触发别名（逗号分隔）</label>
+                  <input type="text" id="cfg-bot-aliases" placeholder="千寻, 小寻" />
+                </div>
+                <div class="field full-span">
+                  <label for="cfg-allowed-groups">允许的群白名单（逗号分隔，留空则不限制）</label>
+                  <input type="text" id="cfg-allowed-groups" placeholder="例如：700000001, 700000002" />
+                </div>
+                <div class="field full-span">
+                  <label for="cfg-allowed-private">允许的私聊用户白名单（逗号分隔）</label>
+                  <input type="text" id="cfg-allowed-private" placeholder="例如：100000001" />
+                </div>
+                <div class="field full-span">
+                  <label for="cfg-ignored-users">彻底忽略的用户 QQ 列表（逗号分隔，消息直接丢弃）</label>
+                  <input type="text" id="cfg-ignored-users" placeholder="例如：200000001, 200000002" />
+                  <span class="hint">这些 QQ 发的消息将被完全忽略，不进上下文、不计入未读、不触发回复。</span>
+                </div>
+                <div class="field full-span">
+                  <label for="cfg-ignored-bots">群内 Bot 静默名单（支持 QQ 或 群号:QQ，逗号分隔）</label>
+                  <input type="text" id="cfg-ignored-bots" placeholder="例如：300000001, 700000001:300000002" />
+                  <span class="hint">消息保留在群上下文并标注 [Bot]，不计入未读、不触发回复、忽略戳一戳。</span>
+                </div>
+                <div class="field">
+                  <label for="cfg-debounce-ms">同说话人防抖合并窗口（ms，0–5000）</label>
+                  <input type="number" id="cfg-debounce-ms" min="0" max="5000" step="100" />
+                </div>
+                <div class="field">
+                  <label for="cfg-max-bubbles">单次最大连续气泡数（1–4）</label>
+                  <input type="number" id="cfg-max-bubbles" min="1" max="4" step="1" />
+                </div>
+                <div class="field">
+                  <label for="cfg-sleep-hour">每日 Sleep / 读空气自动复盘小时（北京时间 0–23）</label>
+                  <input type="number" id="cfg-sleep-hour" min="0" max="23" step="1" />
+                </div>
+                <div class="field">
+                  <label for="cfg-nightly-sleep-budget">每晚睡眠复盘总 Token 上限（默认 30000）</label>
+                  <input type="number" id="cfg-nightly-sleep-budget" min="1000" max="100000" step="1000" />
+                </div>
+                <label class="toggle-row">
+                  <input type="checkbox" id="cfg-shadow-mode" />
+                  <span><strong>影子只读模式</strong>（只跑思考与审计日志，不向 QQ 实际发送消息）</span>
+                </label>
+                <label class="toggle-row">
+                  <input type="checkbox" id="cfg-strip-brackets" />
+                  <span><strong>去除括号动作描写</strong>（自动剥离输出中的“（……）”舞台提示）</span>
+                </label>
+                <label class="toggle-row">
+                  <input type="checkbox" id="cfg-enable-poke" />
+                  <span><strong>启用 QQ 戳一戳回应</strong>（私聊正常反应，群聊单人 10 分钟 1 次 / 同群 30 分钟 3 次上限）</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>群聊低频读空气与频控参数</h2>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="cfg-burst-win">突发频控窗口（秒）</label>
+                  <input type="number" id="cfg-burst-win" min="5" max="600" step="5" />
+                </div>
+                <div class="field">
+                  <label for="cfg-burst-max">窗口内最大回复次数</label>
+                  <input type="number" id="cfg-burst-max" min="1" max="10" step="1" />
+                </div>
+                <div class="field">
+                  <label for="cfg-unmentioned-cool">未提及群聊冷却时间（秒）</label>
+                  <input type="number" id="cfg-unmentioned-cool" min="0" max="3600" step="10" />
+                  <span class="hint">推荐 80–120 秒，防止刚说完又频繁插话</span>
+                </div>
+                <div class="field">
+                  <label for="cfg-unmentioned-unread">未提及唤醒 Planner 最小未读条数</label>
+                  <input type="number" id="cfg-unmentioned-unread" min="1" max="50" step="1" />
+                  <span class="hint">推荐 4–6 条，兼顾自然活跃与低开销</span>
+                </div>
+                <div class="field">
+                  <label for="cfg-followup-win">回复后单次跟进窗口（秒，0=关闭）</label>
+                  <input type="number" id="cfg-followup-win" min="0" max="600" step="5" />
+                  <span class="hint">推荐 45 秒：刚发言后允许最多 1 次自然接话，随后进入冷却，不会滚雪球</span>
+                </div>
+                <div class="field">
+                  <label for="cfg-air-threshold">底线 AirGate 发言阈值（0.05–0.99）</label>
+                  <input type="number" id="cfg-air-threshold" min="0.05" max="0.99" step="0.05" />
+                </div>
+              </div>
+              <div class="actions-bar">
+                <button type="submit" class="btn btn-primary">保存频道与读空气配置</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Dry-Run Air-Check -->
+          <div class="card">
+            <div class="card-header">
+              <h3>群聊读空气实时诊断（Dry-Run，不发送 QQ 消息）</h3>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="dry-channel">目标群频道（加载该群上下文与已批 air_lesson）</label>
+                <select id="dry-channel"></select>
+              </div>
+              <div class="field">
+                <label for="dry-speaker">模拟群友昵称</label>
+                <input type="text" id="dry-speaker" value="测试群友" />
+              </div>
+              <div class="field full-span">
+                <label for="dry-text">模拟消息文本</label>
+                <input type="text" id="dry-text" placeholder="例如：今天晚上吃什么 / 谢谢大佬带本 / 千寻你在吗" />
+              </div>
+              <label class="toggle-row"><input type="checkbox" id="dry-at-bot" /><span>直接 @机器人 / 引用机器人</span></label>
+              <label class="toggle-row"><input type="checkbox" id="dry-at-other" /><span>@了其他群友</span></label>
+              <label class="toggle-row"><input type="checkbox" id="dry-quote-other" /><span>引用回复了其他群友</span></label>
+            </div>
+            <div class="actions-bar">
+              <button type="button" class="btn btn-primary" id="btn-run-air-check">执行读空气判定</button>
+            </div>
+            <pre id="dry-air-result" class="pre-box hidden" style="margin-top:10px;"></pre>
+          </div>
+        </section>
+
+        <!-- 4. Companion 6D Homeostasis & Proactive Scheduler -->
+        <section id="panel-companion" role="tabpanel" aria-labelledby="tab-companion" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2>伴侣 6D 稳态与 Borbély 生理实时检查（`chihiro.soul` + `body` + `maiweave`）</h2>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <select id="comp-session-select" style="width:auto;min-width:260px;"></select>
+                <button type="button" class="btn btn-sm" id="btn-comp-refresh">刷新</button>
+                <button type="button" class="btn btn-sm btn-primary" id="btn-comp-heartbeat">Heartbeat 检查</button>
+              </div>
+            </div>
+
+            <div class="dim-bars" id="comp-dim-bars"></div>
+
+            <div class="card-grid-2">
+              <div>
+                <h3 style="margin:0 0 8px;font-size:13px;">Borbély 生理节律 & 外部融合标记</h3>
+                <div id="comp-physio-box" class="pre-box">加载中…</div>
+              </div>
+              <div>
+                <h3 style="margin:0 0 8px;font-size:13px;">实时 Tier-2 感官提示预览</h3>
+                <div class="muted" style="margin-bottom:4px;">私聊视角：</div>
+                <pre id="comp-cue-private" class="pre-box" style="margin-bottom:8px;">—</pre>
+                <div class="muted" style="margin-bottom:4px;">群聊视角（已隔离私聊约定与亲密项）：</div>
+                <pre id="comp-cue-group" class="pre-box">—</pre>
+              </div>
+            </div>
+
+            <div style="margin-top:12px;">
+              <h3 style="margin:0 0 8px;font-size:13px;">6D 实时校准 & 生理测试</h3>
+              <div class="form-grid">
+                <div class="field"><label for="cal-closeness">亲近 Closeness</label><input type="number" id="cal-closeness" min="0" max="100" step="0.5" /></div>
+                <div class="field"><label for="cal-barrier">结界 Barrier</label><input type="number" id="cal-barrier" min="0" max="100" step="0.5" /></div>
+                <div class="field"><label for="cal-warmth">温度 Warmth</label><input type="number" id="cal-warmth" min="0" max="100" step="0.5" /></div>
+                <div class="field"><label for="cal-energy">精力 Energy</label><input type="number" id="cal-energy" min="0" max="100" step="0.5" /></div>
+                <div class="field"><label for="cal-lingering">惦记 Lingering</label><input type="number" id="cal-lingering" min="0" max="100" step="0.5" /></div>
+                <div class="field"><label for="cal-fluster">羞赧 Fluster</label><input type="number" id="cal-fluster" min="0" max="100" step="0.5" /></div>
+              </div>
+              <div class="actions-bar">
+                <button type="button" class="btn btn-primary" id="btn-comp-calibrate">应用 6D 校准</button>
+                <button type="button" class="btn btn-danger" id="btn-comp-reset-baseline">重置回基线</button>
+                <button type="button" class="btn" id="btn-comp-caffeine">测试：喝一杯茶 (+60mg 咖啡因)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Companion Life Engine "此刻" Card -->
+          <div class="card">
+            <div class="card-header">
+              <h2>此刻 · 日常生活与书目（零 LLM 原生节律）</h2>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="pill pill-accent" id="life-place-pill">加载中…</span>
+                <button type="button" class="btn btn-sm" id="btn-life-refresh">刷新此刻</button>
+                <button type="button" class="btn btn-sm" id="btn-life-clear-override">恢复自动日程</button>
+              </div>
+            </div>
+            <div class="card-grid-2">
+              <div>
+                <h3 style="margin:0 0 8px;font-size:13px;">当前状态与尾部注入预览（≤ 35 字，不进前缀）</h3>
+                <pre id="life-status-box" class="pre-box">加载中…</pre>
+                <div class="form-grid" style="margin-top:10px;">
+                  <div class="field">
+                    <label for="life-edit-place">手动切换地点（路线图地点）</label>
+                    <select id="life-edit-place"></select>
+                  </div>
+                  <div class="field">
+                    <label for="life-edit-kind">活动类型</label>
+                    <select id="life-edit-kind">
+                      <option value="craft">布艺手作 (craft)</option>
+                      <option value="read">安静看书 (read)</option>
+                      <option value="garden">照料盆栽 (garden)</option>
+                      <option value="tea">果点花茶 (tea)</option>
+                      <option value="meal">三餐进食 (meal)</option>
+                      <option value="walk">散步走动 (walk)</option>
+                      <option value="nap">午后小憩 (nap)</option>
+                      <option value="sleep">夜里浅眠 (sleep)</option>
+                    </select>
+                  </div>
+                  <div class="field full-span">
+                    <label for="life-edit-activity">此刻在做的事（简洁中文，无阿拉伯数字）</label>
+                    <input type="text" id="life-edit-activity" placeholder="例如：窗边读一本旧书" />
+                  </div>
+                  <div class="field">
+                    <label for="life-edit-book">关联书目（可选）</label>
+                    <select id="life-edit-book"></select>
+                  </div>
+                  <div class="field">
+                    <label for="life-edit-chapter">当前章节数</label>
+                    <input type="number" id="life-edit-chapter" min="0" max="200" step="1" />
+                  </div>
+                  <label class="toggle-row">
+                    <input type="checkbox" id="life-edit-walk" checked />
+                    <span>按真实路线分钟数步行/乘驿车过去（不瞬移）</span>
+                  </label>
+                </div>
+                <div class="actions-bar">
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-life-apply-override">保存此刻手动修改</button>
+                  <button type="button" class="btn btn-sm" id="btn-life-feed-meal">投喂/进餐（回升血糖）</button>
+                </div>
+              </div>
+              <div>
+                <h3 style="margin:0 0 8px;font-size:13px;">今日日程与 6 本书阅读进度</h3>
+                <div class="table-wrap" id="life-books-table" style="margin-bottom:10px;"></div>
+                <div class="table-wrap" id="life-schedule-table"></div>
+              </div>
+            </div>
+          </div>
+
+          <form id="form-companion-config">
+            <div class="card">
+              <div class="card-header">
+                <h2>稳态与主动搭话（7-Gate）全局配置</h2>
+              </div>
+              <div class="form-grid">
+                <label class="toggle-row"><input type="checkbox" id="cfg-auto-circadian" /><span>启用自主昼夜节律 (Borbély)</span></label>
+                <label class="toggle-row"><input type="checkbox" id="cfg-body-fusion" /><span>启用 Body 生理桥接融合</span></label>
+                <label class="toggle-row"><input type="checkbox" id="cfg-lifestyle-fusion" /><span>启用 MaiWeave 作息融合</span></label>
+                <label class="toggle-row"><input type="checkbox" id="cfg-absence-prompt" /><span>启用久别重逢余韵提示</span></label>
+                <label class="toggle-row"><input type="checkbox" id="cfg-life-enabled" /><span>启用原生日常生活引擎（零 LLM）</span></label>
+                <label class="toggle-row"><input type="checkbox" id="cfg-life-private" /><span>私聊尾部注入「此刻」状态（≤35字）</span></label>
+                <label class="toggle-row"><input type="checkbox" id="cfg-life-group-asked" /><span>群聊仅在被问行踪时注入（每群每小时最多1次）</span></label>
+                <div class="field"><label for="cfg-low-glucose-th">低血糖提示阈值 (mmol/L，默认 3.85)</label><input type="number" id="cfg-low-glucose-th" min="3.2" max="4.4" step="0.05" /></div>
+                <div class="field"><label for="cfg-low-glucose-max">每日低血糖微虚提示上限（默认 2）</label><input type="number" id="cfg-low-glucose-max" min="0" max="5" step="1" /></div>
+                <div class="field"><label for="cfg-sleep-start">作息入睡小时 (0–23)</label><input type="number" id="cfg-sleep-start" min="0" max="23" /></div>
+                <div class="field"><label for="cfg-sleep-end">作息起床小时 (0–23)</label><input type="number" id="cfg-sleep-end" min="0" max="23" /></div>
+                <div class="field"><label for="cfg-absence-hours">久别判定阈值（清醒小时）</label><input type="number" id="cfg-absence-hours" min="1" max="168" step="0.5" /></div>
+                <div class="field"><label for="cfg-repeat-sec">重复事件衰减窗口（秒）</label><input type="number" id="cfg-repeat-sec" min="60" max="86400" step="60" /></div>
+                <div class="field"><label for="cfg-max-delta">单次事件最大维度变化</label><input type="number" id="cfg-max-delta" min="1" max="40" step="0.5" /></div>
+                <div class="field"><label for="cfg-snap-ttl">外部生理快照 TTL（秒）</label><input type="number" id="cfg-snap-ttl" min="60" max="7200" step="60" /></div>
+              </div>
+
+              <h3 style="margin:16px 0 10px;font-size:13.5px;">私聊主动搭话 7-Gate 策略</h3>
+              <div class="form-grid">
+                <label class="toggle-row"><input type="checkbox" id="cfg-pro-enabled" /><span>启用主人私聊主动搭话</span></label>
+                <label class="toggle-row"><input type="checkbox" id="cfg-pro-lifeslice" /><span>启用日常切片兜底 (P4)</span></label>
+                <div class="field"><label for="cfg-pro-start">清醒允许开始小时</label><input type="number" id="cfg-pro-start" min="0" max="23" /></div>
+                <div class="field"><label for="cfg-pro-end">清醒允许结束小时</label><input type="number" id="cfg-pro-end" min="0" max="23" /></div>
+                <div class="field"><label for="cfg-pro-silence">双向静默小时 (Gate 4)</label><input type="number" id="cfg-pro-silence" min="0.5" max="48" step="0.5" /></div>
+                <div class="field"><label for="cfg-pro-cooldown">主动冷却小时 (Gate 3)</label><input type="number" id="cfg-pro-cooldown" min="0.5" max="72" step="0.5" /></div>
+                <div class="field"><label for="cfg-pro-daily">每日主动上限</label><input type="number" id="cfg-pro-daily" min="0" max="5" /></div>
+                <div class="field"><label for="cfg-pro-lingering">惦记触发阈值</label><input type="number" id="cfg-pro-lingering" min="10" max="95" step="1" /></div>
+                <div class="field"><label for="cfg-pro-absence">久别主动阈值（小时）</label><input type="number" id="cfg-pro-absence" min="2" max="168" step="1" /></div>
+                <div class="field"><label for="cfg-pro-promise-cool">约定提醒冷却（小时）</label><input type="number" id="cfg-pro-promise-cool" min="1" max="168" step="1" /></div>
+                <div class="field"><label for="cfg-pro-promise-age">约定成熟最短时长（小时）</label><input type="number" id="cfg-pro-promise-age" min="0.5" max="168" step="0.5" /></div>
+                <div class="field"><label for="cfg-pro-utility">效用净值门槛 (0–1)</label><input type="number" id="cfg-pro-utility" min="0" max="1" step="0.05" /></div>
+                <div class="field"><label for="cfg-pro-intent-ttl">主动意图队列 TTL（秒）</label><input type="number" id="cfg-pro-intent-ttl" min="300" max="86400" step="60" /></div>
+              </div>
+              <div class="actions-bar">
+                <button type="submit" class="btn btn-primary">保存稳态与主动配置</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- 5. .cepack & Worldbook Editor -->
+        <section id="panel-cepack" role="tabpanel" aria-labelledby="tab-cepack" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2>角色包与世界书（`chihiro_worldbook` + `.cepack`）</h2>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <select id="cepack-char-select" style="width:auto;min-width:180px;"></select>
+                <button type="button" class="btn btn-sm btn-primary" id="btn-lore-new">+ 新增世界书条目</button>
+              </div>
+            </div>
+            <div class="actions-bar" style="margin-top:0;margin-bottom:12px;">
+              <input type="text" id="lore-search" placeholder="按关键词或内容筛选世界书…" style="max-width:280px;" />
+              <select id="lore-scope-filter" style="width:auto;">
+                <option value="all">全部范围</option>
+                <option value="both">通用 (both)</option>
+                <option value="private">仅私聊 (private)</option>
+                <option value="group">仅群聊 (group)</option>
+              </select>
+              <span class="muted" id="lore-count-label">0 条</span>
+            </div>
+            <div class="table-wrap" id="cepack-lore-table"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Tier-0 世界观与角色核心人设（修改将重新编译持久化 `.cepack`）</h3>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="cepack-name">角色显示名称</label>
+                <input type="text" id="cepack-name" />
+              </div>
+              <div class="field full-span">
+                <label for="cepack-tier0a">Tier-0a 世界观 / 舞台规则</label>
+                <textarea id="cepack-tier0a" rows="4"></textarea>
+              </div>
+              <div class="field full-span">
+                <label for="cepack-tier0b">Tier-0b 角色核心设定</label>
+                <textarea id="cepack-tier0b" rows="8"></textarea>
+              </div>
+            </div>
+            <div class="actions-bar">
+              <button type="button" class="btn btn-primary" id="btn-save-cepack-prompts">保存角色设定到 .cepack</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>6D 动力学参数（Baselines / 半衰期小时 / 下限 Floors，保存后立即重算各会话档案）</h3>
+            </div>
+            <div class="table-wrap" id="cepack-dynamics-table"></div>
+            <div class="actions-bar">
+              <button type="button" class="btn btn-primary" id="btn-save-cepack-dynamics">保存 6D 动力学到 .cepack</button>
+            </div>
+          </div>
+
+          <div class="card-grid-2">
+            <div class="card">
+              <div class="card-header"><h3>语音锚点正则（Voice Lint Rules）</h3></div>
+              <div class="table-wrap" id="cepack-regex-table"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>日常生活切片（Routine Affordances）</h3>
+                <button type="button" class="btn btn-sm" id="btn-add-routine">+ 新增切片</button>
+              </div>
+              <div class="table-wrap" id="cepack-routines-table"></div>
+              <div class="actions-bar">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-save-cepack-routines">保存日常切片到 .cepack</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Ledger & Memories -->
+        <section id="panel-ledger" role="tabpanel" aria-labelledby="tab-ledger" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2>账本与记忆库管理（`soul_ledger` + `chihiro.ember`）</h2>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <select id="lm-session-select" style="width:auto;min-width:260px;"></select>
+                <button type="button" class="btn btn-sm" id="btn-lm-refresh">刷新</button>
+                <button type="button" class="btn btn-sm btn-primary" id="btn-mem-flush">立即提炼缓冲记忆</button>
+              </div>
+            </div>
+
+            <div class="subtabs">
+              <button type="button" class="subtab-btn active" data-lm-view="ledger">账本（约定 / 小心思 / 避雷 / 读空气）</button>
+              <button type="button" class="subtab-btn" data-lm-view="facts">事实记忆 (Facts)</button>
+              <button type="button" class="subtab-btn" data-lm-view="episodes">情景记忆 (Episodes)</button>
+              <button type="button" class="subtab-btn" data-lm-view="totems">信物与习惯脚本</button>
+              <button type="button" class="subtab-btn" data-lm-view="global">全局共享层（单份守则 / 白名单）</button>
+            </div>
+
+            <!-- Ledger View -->
+            <div id="lm-view-ledger">
+              <form id="form-new-ledger" class="form-grid" style="margin-bottom:14px;padding:12px;border:1px dashed var(--border);border-radius:10px;">
+                <div class="field">
+                  <label for="new-ledger-kind">类型</label>
+                  <select id="new-ledger-kind">
+                    <option value="air_lesson">读空气守则 (air_lesson)</option>
+                    <option value="taboo">避雷条 (taboo)</option>
+                    <option value="promise">小约定 (promise)</option>
+                    <option value="nudge">小心思 (nudge)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="new-ledger-scope">作用域</label>
+                  <select id="new-ledger-scope">
+                    <option value="group">群聊 (group)</option>
+                    <option value="private">私聊 (private)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="new-ledger-hint">补充说明 / 时间提示</label>
+                  <input type="text" id="new-ledger-hint" placeholder="如：周末 / 来源原因" />
+                </div>
+                <div class="field full-span">
+                  <label for="new-ledger-content">内容</label>
+                  <input type="text" id="new-ledger-content" required placeholder="例如：群友之间互相 @ 或引用对话时不要硬插话" />
+                </div>
+                <label class="toggle-row">
+                  <input type="checkbox" id="new-ledger-approve" checked />
+                  <span>直接批准生效（针对 taboo / air_lesson）</span>
+                </label>
+                <div style="display:flex;align-items:center;">
+                  <button type="submit" class="btn btn-primary">+ 添加账本条目</button>
+                </div>
+              </form>
+
+              <div class="actions-bar" style="margin-top:0;margin-bottom:10px;">
+                <select id="ledger-kind-filter" style="width:auto;">
+                  <option value="">全部类型</option>
+                  <option value="air_lesson">读空气守则 (air_lesson)</option>
+                  <option value="taboo">避雷条 (taboo)</option>
+                  <option value="promise">小约定 (promise)</option>
+                  <option value="nudge">小心思 (nudge)</option>
+                </select>
+                <span class="muted" id="ledger-count-label">0 条</span>
+              </div>
+              <div class="table-wrap" id="ledger-table"></div>
+            </div>
+
+            <!-- Memories Views -->
+            <div id="lm-view-memories" class="hidden">
+              <div class="actions-bar" style="margin-top:0;margin-bottom:10px;">
+                <input type="text" id="mem-search-input" placeholder="搜索记忆关键词…" style="max-width:300px;" />
+                <button type="button" class="btn btn-sm" id="btn-mem-search">搜索</button>
+                <span class="muted" id="mem-counts-label">—</span>
+              </div>
+              <div class="table-wrap" id="memories-table"></div>
+            </div>
+
+            <!-- Global Shared Memory Layer View -->
+            <div id="lm-view-global" class="hidden">
+              <form id="form-new-global-rule" class="form-grid" style="margin-bottom:14px;padding:12px;border:1px dashed var(--border);border-radius:10px;">
+                <div class="field">
+                  <label for="global-rule-kind">全局规则类型（仅允许 taboo / air_lesson）</label>
+                  <select id="global-rule-kind">
+                    <option value="air_lesson">全局读空气守则 (air_lesson)</option>
+                    <option value="taboo">全局避雷条 (taboo)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="global-rule-scope">生效范围</label>
+                  <select id="global-rule-scope">
+                    <option value="group">所有群聊 (group)</option>
+                    <option value="private">私聊 (private)</option>
+                    <option value="both">群聊与私聊 (both)</option>
+                  </select>
+                </div>
+                <div class="field full-span">
+                  <label for="global-rule-content">全局守则内容（只存一份，跨会话只读生效）</label>
+                  <input type="text" id="global-rule-content" required placeholder="例如：对话里不用「大人」称呼阁下，也不带黄豆表情" />
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <button type="submit" class="btn btn-primary">+ 新增全局守则</button>
+                  <button type="button" class="btn btn-sm" id="btn-consolidate-ledgers">合并各会话重复守则到全局</button>
+                </div>
+              </form>
+              <div class="table-wrap" id="global-rules-table" style="margin-bottom:16px;"></div>
+              <h4 style="margin:8px 0;">主人公开安全事实白名单（默认空白；仅手动勾选的条目才会在群聊只读可见，私聊约定/小心思永不进入）</h4>
+              <div class="table-wrap" id="global-whitelist-table"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Audit Logs & Speakers -->
+        <section id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2>最近审计日志 (`onebot_audit_log`)</h2>
+              <button type="button" class="btn btn-sm" id="btn-audit-refresh">刷新</button>
+            </div>
+            <div class="table-wrap" id="audit-table"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>群友昵称名录 (`onebot_speaker_directory`)</h2>
+              <span class="muted" id="speakers-total-label">0 位</span>
+            </div>
+            <div class="actions-bar" style="margin-top:0;margin-bottom:10px;">
+              <input type="text" id="speaker-group-filter" placeholder="按群号筛选（可选）" style="max-width:180px;" />
+              <input type="text" id="speaker-q-filter" placeholder="按 QQ 或昵称搜索…" style="max-width:240px;" />
+              <button type="button" class="btn btn-sm btn-primary" id="btn-speaker-search">查询</button>
+            </div>
+            <div class="table-wrap" id="speakers-table"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Lore Entry Add/Edit Dialog -->
+  <dialog id="dialog-lore" class="admin-dialog">
+    <form id="form-lore-dialog">
+      <h3 id="lore-dialog-title" style="margin:0 0 12px;">编辑世界书条目</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label for="dl-entry-id">条目 ID（留空自动生成）</label>
+          <input type="text" id="dl-entry-id" />
+        </div>
+        <div class="field">
+          <label for="dl-scope">生效范围</label>
+          <select id="dl-scope">
+            <option value="both">通用 (both)</option>
+            <option value="private">仅私聊 (private)</option>
+            <option value="group">仅群聊 (group)</option>
+          </select>
+        </div>
+        <div class="field full-span">
+          <label for="dl-keys">触发关键词（逗号分隔）</label>
+          <input type="text" id="dl-keys" placeholder="例如：茶饮, 半糖, 柠檬" />
+        </div>
+        <div class="field">
+          <label for="dl-order">优先级 / 插入顺序</label>
+          <input type="number" id="dl-order" value="50" min="0" max="9999" />
+        </div>
+        <label class="toggle-row">
+          <input type="checkbox" id="dl-constant" />
+          <span>常驻注入 (Constant)</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="dl-use-regex" />
+          <span>关键词按正则匹配 (UseRegex)</span>
+        </label>
+        <div class="field full-span">
+          <label for="dl-content">条目内容</label>
+          <textarea id="dl-content" rows="5" required></textarea>
+        </div>
+      </div>
+      <div class="actions-bar" style="justify-content:flex-end;">
+        <button type="button" class="btn" id="btn-lore-cancel">取消</button>
+        <button type="submit" class="btn btn-primary">保存到 .cepack</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Bearer Auth Dialog (for non-loopback proxy access) -->
+  <dialog id="dialog-auth" class="admin-dialog">
+    <form id="form-auth-dialog">
+      <h3 style="margin:0 0 8px;">控制台令牌认证</h3>
+      <p class="muted" style="margin:0 0 12px;">非本机直连时需输入服务器 <code>admin.token</code>（256-bit Bearer Token）。令牌仅保存在当前浏览器会话中。</p>
+      <div class="field">
+        <label for="auth-token-input">Bearer Token</label>
+        <input type="password" id="auth-token-input" autocomplete="off" placeholder="粘贴 admin.token…" required />
+      </div>
+      <div class="actions-bar" style="justify-content:flex-end;">
+        <button type="button" class="btn" id="btn-auth-cancel">取消</button>
+        <button type="submit" class="btn btn-primary">验证并解锁</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="admin-toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+services:
+  cognitive-rp-engine:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: cognitive-rp-engine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18001:18001"
+    environment:
+      TZ: "${TZ:-Asia/Shanghai}"
+      ASPNETCORE_URLS: http://0.0.0.0:18001
+      # Inference Gateway: deepseek | openai | llamacpp | local-lora-fallback | mock
+      COGNITIVE_GATEWAY: "${COGNITIVE_GATEWAY:-deepseek}"
+      COGNITIVE_GATEWAY_URL: "${COGNITIVE_GATEWAY_URL:-https://api.deepseek.com}"
+      COGNITIVE_MODEL: "${COGNITIVE_MODEL:-deepseek-chat}"
+      COGNITIVE_PRECORTEX_MODEL: "${COGNITIVE_PRECORTEX_MODEL:-deepseek-chat}"
+      DEEPSEEK_API_KEY: "${DEEPSEEK_API_KEY:-}"
+      COGNITIVE_LOCAL_LORA_URL: "${COGNITIVE_LOCAL_LORA_URL:-}"
+      COGNITIVE_LOCAL_LORA_ID: "${COGNITIVE_LOCAL_LORA_ID:-}"
+      COGNITIVE_LOCAL_PLANNER_LORA_ID: "${COGNITIVE_LOCAL_PLANNER_LORA_ID:-}"
+      COGNITIVE_FALLBACK_URL: "${COGNITIVE_FALLBACK_URL:-}"
+      COGNITIVE_FALLBACK_MODEL: "${COGNITIVE_FALLBACK_MODEL:-}"
+      # Optional OneBot v11 WebSocket (e.g. NapCat / Lagrange)
+      ONEBOT_WS_URL: "${ONEBOT_WS_URL:-}"
+      ONEBOT_ACCESS_TOKEN: "${ONEBOT_ACCESS_TOKEN:-}"
+      ONEBOT_OWNER_QQ: "${ONEBOT_OWNER_QQ:-}"
+      ONEBOT_BOT_QQ: "${ONEBOT_BOT_QQ:-}"
+      ONEBOT_BOT_ALIASES: "${ONEBOT_BOT_ALIASES:-千寻}"
+      ONEBOT_ALLOWED_GROUPS: "${ONEBOT_ALLOWED_GROUPS:-}"
+      ONEBOT_ALLOWED_PRIVATE_USERS: "${ONEBOT_ALLOWED_PRIVATE_USERS:-}"
+      ONEBOT_IGNORED_USERS: "${ONEBOT_IGNORED_USERS:-}"
+      ONEBOT_SHADOW_MODE: "${ONEBOT_SHADOW_MODE:-1}"
+      ONEBOT_DEBOUNCE_MS: "${ONEBOT_DEBOUNCE_MS:-2500}"
+      ONEBOT_UNMENTIONED_COOLDOWN_SEC: "${ONEBOT_UNMENTIONED_COOLDOWN_SEC:-30}"
+      ONEBOT_UNMENTIONED_MIN_UNREAD: "${ONEBOT_UNMENTIONED_MIN_UNREAD:-4}"
+      ONEBOT_GROUP_FOLLOWUP_SEC: "${ONEBOT_GROUP_FOLLOWUP_SEC:-0}"
+      COGNITIVE_STRIP_OUTBOUND_BRACKETS: "${COGNITIVE_STRIP_OUTBOUND_BRACKETS:-1}"
+      # Reverse-proxy host/origin whitelist (required when exposing /admin behind nginx/caddy)
+      COGNITIVE_ALLOWED_HOSTS: "${COGNITIVE_ALLOWED_HOSTS:-localhost,127.0.0.1}"
+      COGNITIVE_ALLOWED_ORIGINS: "${COGNITIVE_ALLOWED_ORIGINS:-http://127.0.0.1:18001}"
+      COGNITIVE_BEARER_TOKEN: "${COGNITIVE_BEARER_TOKEN:-}"
+      COGNITIVE_CEPACK_PATH: "${COGNITIVE_CEPACK_PATH:-/app/examples/chihiro_sample.cepack}"
+      COGNITIVE_M2V_WEIGHTS_PATH: "${COGNITIVE_M2V_WEIGHTS_PATH:-/app/data/m2v_bge_zh_256.bin}"
+      COGNITIVE_SLEEP_REVIEW_DIR: /data/reviews
+    volumes:
+      - ./data:/data
+    mem_limit: 512m
